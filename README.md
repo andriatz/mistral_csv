@@ -33,15 +33,22 @@ Il progetto viene buildato da Mistral a partire dal commit pushato sul repositor
 - `deploy_workflow_deployment` con `github_url`, `revision`, `build_directory` (la cartella del progetto), `hardened=true` (obbligatorio: il connettore google_drive_mcp agisce on-behalf-of dell'utente della sessione)
 - poi `wait_workflow_deployment_ready` con il `requested_revision`
 
-## Come chattare con l'agente da Vibe
+## Registrazione dell'agente e chat da Vibe (passo necessario)
 
-Dopo il deploy, l'agente e' raggiungibile in Vibe (Le Chat / Vibe web) all'URL:
+La pagina di Vibe/Le Chat `https://chat.mistral.ai/managed-agents/<nome>` e la lista agenti in Studio (`console.mistral.ai/build/managed-agents`) leggono il registro agenti (`/v2/agents`), che viene popolato da `agents deploy` / `agents serve` (registrano l'agente e ricevono dal control plane il `chat_url` ufficiale). Un deploy fatto solo via MCP `deploy_workflow_deployment` crea deployment + worker ma non la voce nel registro: per questo il link nuda da 404. Per registrare l'agente basta eseguire una volta, dal PC, dal clone del repo:
 
+```bash
+git clone https://github.com/andriatz/mistral_csv.git && cd mistral_csv
+uv sync
+printf 'MISTRAL_API_KEY=<chiave-studio-con-accesso-Workflows>\n' > .env   # .env e' in .gitignore
+uv run --env-file .env agents deploy
 ```
-https://chat.mistral.ai/managed-agents/mistra_csv
-```
 
-Ogni conversazione e' una sessione dell'agente: basta incollare il link del CSV e fare la prima domanda, poi continuare con le domande di follow-up nella stessa chat. Le sessioni sono elencate anche in Mistral Studio > Managed Agents > Agent sessions (`https://console.mistral.ai/build/managed-agents/sessions`), dove si vedono messaggi e tool call. In alternativa, da terminale: `uv run agents chat mistra_csv`, oppure via Session API con `agents.Agent.load_from(agent_name="mistra_csv")`.
+`agents deploy` stampa `Try the agent: • in Vibe Code Web: https://chat.mistral.ai/managed-agents/...` (con `?source=agents_api&shareContext=...`): quello e' il link corretto da cliccare. Da quel momento l'agente appare in Studio > Managed Agents e ogni chat in Vibe e' una sessione duratura dell'agente: incolli il link del CSV, fai la prima domanda e continui con i follow-up nella stessa conversazione.
+
+Sessioni e trace: Mistral Studio > Managed Agents > Agent sessions (`https://console.mistral.ai/build/managed-agents/sessions`).
+
+Alternative sempre valide: da terminale `uv run --env-file .env agents chat mistra_csv`, oppure via Session API con `agents.Agent.load_from(agent_name="mistra_csv")`.
 
 ## Limiti noti
 
