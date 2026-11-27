@@ -1,0 +1,8 @@
+[project]
+name = "mistra_csv"
+version = "0.1.0"
+description = "Agente analista di dati conversazionale su file CSV in Google Drive, costruito con Mistral Agents SDK."
+requires-python = ">=3.12"
+dependencies = [
+    "mistralai-agents>=1.1.3",
+]
